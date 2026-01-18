@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Market Bundle</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#059669">
+
+    <style>
+        :root {
+            --primary: #059669; /* Emerald Green */
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #334155;
+            --border: #e2e8f0;
+            --delete: #ef4444; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 120px; /* Extra space for scrolling on phone */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-container {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            margin-top: 1rem;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+        p.subtitle {
+            margin: 5px 0 0 0;
+            font-size: 0.95rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* --- Calculator Card --- */
+        .calculator-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            border: 1px solid white;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            border: 2px solid #f1f5f9;
+            background: #f8fafc;
+            border-radius: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.2s;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .col { flex: 1; }
+
+        /* --- Live Result Area --- */
+        .live-calc {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding-top: 1.2rem;
+            border-top: 2px dashed var(--border);
+        }
+
+        .live-price-box {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .live-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .live-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-top: 5px;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- The Bundle List --- */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 1rem;
+            padding: 0 5px;
+        }
+        
+        .list-header h2 {
+            font-size: 1.2rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .total-tag {
+            background: var(--text);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .shopping-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .list-item {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .item-info {
+            flex-grow: 1;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .item-details {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .item-date {
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-top: 4px;
+            color: #94a3b8;
+        }
+
+        .item-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .item-cost {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: var(--delete);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* --- Empty State --- */
+        .empty-state {
+            text-align: center;
+            color: #cbd5e1;
+            font-style: italic;
+            margin-top: 3rem;
+            font-weight: 500;
+        }
+
+        /* --- Clear History --- */
+        .clear-container {
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .clear-btn {
+            background: transparent;
+            color: var(--delete);
+            border: 2px solid #fecaca;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .clear-btn:active {
+            background: #fee2e2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>🛒 Market Bundle</h1>
+        <p class="subtitle" id="currentDateDisplay">Today</p>
+    </header>
+
+    <div class="calculator-card">
+        <div class="input-group">
+            <label>Item Name</label>
+            <input type="text" id="itemName" placeholder="e.g. Chicken, Beef">
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="input-group">
+                    <label>Rate (Tk/kg)</label>
+                    <input type="number" id="marketPrice" placeholder="150" inputmode="decimal" step="any">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Weight</label>
+            <div class="row">
+                <div class="col">
+                    <input type="number" id="weightKg" placeholder="Kg" inputmode="decimal" step="any">
+                </div>
+                <div class="col">
+                    <input type="number" id="weightGrams" placeholder="Gm" inputmode="numeric" step="any">
+                </div>
+            </div>
+        </div>
+
+        <div class="live-calc">
+            <div class="live-price-box">
+                <span class="live-label">Cost</span>
+                <span class="live-price" id="currentCost">0</span>
+            </div>
+            <button class="add-btn" onclick="addToBundle()">
+                <span>Add Item</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="list-header">
+        <h2>Shopping List</h2>
+        <div class="total-tag">Total: <span id="grandTotal">0</span> Tk</div>
+    </div>
+
+    <ul class="shopping-list" id="shoppingList"></ul>
+    <div id="emptyState" class="empty-state">Your basket is empty</div>
+
+    <div class="clear-container">
+        <button class="clear-btn" onclick="clearHistory()">🗑️ Clear History</button>
+    </div>
+
+</div>
+
+<script>
+    // --- VARIABLES ---
+    const itemNameIn = document.getElementById('itemName');
+    const marketPriceIn = document.getElementById('marketPrice');
+    const weightKgIn = document.getElementById('weightKg');
+    const weightGramsIn = document.getElementById('weightGrams');
+    const currentCostDisplay = document.getElementById('currentCost');
+    const shoppingListEl = document.getElementById('shoppingList');
+    const grandTotalDisplay = document.getElementById('grandTotal');
+    const emptyState = document.getElementById('emptyState');
+    const dateDisplay = document.getElementById('currentDateDisplay');
+
+    // Date Header
+    const today = new Date();
+    dateDisplay.innerText = today.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    // Load Local Storage
+    let bundle = JSON.parse(localStorage.getItem('marketBundle')) || [];
+    renderBundle();
+
+    // --- LIVE CALCULATION ---
+    function calculateLive() {
+        const price = parseFloat(marketPriceIn.value) || 0;
+        const kg = parseFloat(weightKgIn.value) || 0;
+        const grams = parseFloat(weightGramsIn.value) || 0;
+        
+        const totalWeight = kg + (grams / 1000);
+        const cost = totalWeight * price;
+
+        // Display with 2 decimals if needed, else integer
+        currentCostDisplay.innerText = Number.isInteger(cost) ? cost : cost.toFixed(2);
+        return { cost, totalWeight };
+    }
+
+    // Add listeners to all inputs
+    [marketPriceIn, weightKgIn, weightGramsIn].forEach(input => {
+        input.addEventListener('input', calculateLive);
+    });
+
+    // --- ADD TO BUNDLE ---
+    function addToBundle() {
+        const name = itemNameIn.value.trim() || "Unknown Item";
+        const { cost } = calculateLive();
+
+        if (cost <= 0) {
+            alert("Please enter a price and weight!");
+            return;
+        }
+
+        const newItem = {
+            id: Date.now(),
+            name: name,
+            weightDisplay: `${weightKgIn.value || 0}kg ${weightGramsIn.value || 0}g`,
+            rate: marketPriceIn.value,
+            cost: cost,
+            date: new Date().toLocaleDateString()
+        };
+
+        bundle.unshift(newItem); // Add to top
+        saveToStorage();
+        renderBundle();
+        
+        // Reset Inputs
+        itemNameIn.value = "";
+        weightKgIn.value = "";
+        weightGramsIn.value = "";
+        currentCostDisplay.innerText = "0";
+        itemNameIn.focus();
+    }
+
+    // --- DELETE ITEM ---
+    function deleteItem(id) {
+        if(confirm("Delete this item?")) {
+            bundle = bundle.filter(item => item.id !== id);
+            saveToStorage();
+            renderBundle();
+        }
+    }
+
+    // --- CLEAR ALL ---
+    function clearHistory() {
+        if (bundle.length === 0) return;
+        if(confirm("⚠️ Clear your entire shopping history?")) {
+            bundle = [];
+            localStorage.removeItem('marketBundle');
+            renderBundle();
+        }
+    }
+
+    // --- STORAGE & RENDER ---
+    function saveToStorage() {
+        localStorage.setItem('marketBundle', JSON.stringify(bundle));
+    }
+
+    function renderBundle() {
+        shoppingListEl.innerHTML = "";
+        let total = 0;
+
+        if (bundle.length === 0) {
+            emptyState.style.display = "block";
+        } else {
+            emptyState.style.display = "none";
+            
+            bundle.forEach(item => {
+                total += item.cost;
+                
+                const li = document.createElement('li');
+                li.className = 'list-item';
+                
+                // Format cost nicely
+                const costFormatted = Number.isInteger(item.cost) ? item.cost : item.cost.toFixed(2);
+
+                li.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-details">
+                            ${item.weightDisplay} @ ${item.rate} Tk
+                        </div>
+                        <div class="item-date">${item.date}</div>
+                    </div>
+                    <div class="item-right">
+                        <div class="item-cost">${costFormatted}</div>
+                        <button class="delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                    </div>
+                `;
+                shoppingListEl.appendChild(li);
+            });
+        }
+
+        grandTotalDisplay.innerText = Number.isInteger(total) ? total : total.toFixed(2);
+    }
+</script>
+
+</body>
+</html>
